@@ -50,7 +50,13 @@ Run `python3 tools/validate.py` before committing. When you change `index.html`,
 
 ## Disclaimer
 
-This is an independent study aid. It is not affiliated with, endorsed by or sponsored by CompTIA. CompTIA and Security+ are registered trademarks of CompTIA, Inc. All questions are original and were written against the published exam objectives. They are not taken from any real exam, and estimated scores are not an official conversion. Check the current objectives on [comptia.org](https://www.comptia.org/) before your exam.
+**Not official. Not affiliated with or partnered with CompTIA.** Security+ Prep Lab is an independent study aid. It is not endorsed by, sponsored by or connected to CompTIA, Inc. in any way.
+
+- CompTIA and Security+ are registered trademarks of CompTIA, Inc., used here only to identify the exam this app helps you study for.
+- All questions are original practice items written against the published exam objectives. They are not real exam questions ("brain dumps"), and estimated scores are not official results.
+- Always check the current objectives at [comptia.org](https://www.comptia.org/) before your exam.
+
+The same notice appears in the footer of every screen in the app.
 
 ## License
 
