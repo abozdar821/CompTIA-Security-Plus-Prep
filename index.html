@@ -236,6 +236,14 @@ details.mq[open] summary{margin-bottom:10px}
 .sitefoot .in{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
 .sitefoot strong{color:var(--ink);font-weight:600}
 .sitefoot a{color:var(--accent)}
+.learn{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px;display:grid;gap:12px}
+.learn.compact{padding:12px 14px;gap:8px;border-left:3px solid var(--accent)}
+.learn .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.learn .src{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;text-decoration:none;color:var(--ink);background:var(--bg);min-width:0}
+.learn .src:hover{border-color:var(--accent)}
+.learn .src b{font-weight:600}.learn .src .ext{color:var(--accent)}
+.learn .src>span{font-size:13px;color:var(--muted);line-height:1.45}
+.learn .note{margin:0}
 .backbtn{flex:none;display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}
 .backbtn svg{width:18px;height:18px}
 .backbtn:hover{border-color:var(--accent)}
@@ -380,6 +388,43 @@ function shell(active, ...content){
     el("nav", { class:"tabs", "aria-label":"Sections" }, ...tabs.map(([h,l]) => el("a", { href:"#"+h, "aria-current": active === h ? "page" : null }, l))),
     el("div", { class:"hright" }, el("span", { class:"hver" }, versionSeg(true)), themeButton())));
   app.replaceChildren(top, el("main", { class:"wrap wide stack" }, ...content));
+}
+
+/* ---------- learn first: recommended free video courses ---------- */
+const LEARN = {
+  messer7: "https://www.professormesser.com/sy0-701-certification-course/",
+  messer: "https://www.professormesser.com/",
+  cnd: "https://www.youtube.com/@mikealpha"
+};
+function extLink(href, title, sub){
+  return el("a", { class:"src", href, target:"_blank", rel:"noopener noreferrer" },
+    el("b", null, title, el("span", { class:"ext", "aria-hidden":"true" }, " ↗")), el("span", null, sub));
+}
+function learnSources(){
+  const v7 = version === "v7";
+  return el("div", { class:"srcs" },
+    extLink(v7 ? LEARN.messer7 : LEARN.messer, "Professor Messer",
+      v7 ? "Free full SY0-701 video course, domain by domain"
+         : "Free Security+ video courses. No SY0-801 course was listed when this was written: use it if it's there, otherwise his SY0-701 course covers most of the shared content"),
+    extLink(LEARN.cnd, "Computer Networks Decoded", "YouTube lessons for certification exams, plus practice questions to test yourself"));
+}
+function learnCard(){
+  return el("section", { class:"learn", "aria-labelledby":"learn-h" },
+    el("div", { class:"stack", style:"gap:6px" },
+      el("div", { class:"label", style:"color:var(--accent)" }, "Step 1 · Learn first"),
+      el("h2", { id:"learn-h" }, "Watch the free video courses, then practice here"),
+      el("p", { class:"muted" }, `This app is for testing and reinforcing what you know. Learn each domain from these free courses first, then take the diagnostic, drill your weak domains and sit timed mocks for ${EXAMCODE[version]}.`)),
+    learnSources(),
+    el("p", { class:"note" }, version === "v8" ? "Studying for SY0-801 with SY0-701 videos? Read the V8 notes in this app's study guide for what changed." : "Independent creators, not affiliated with this app or CompTIA. Links open in a new tab."),
+    version === "v8" ? el("p", { class:"note" }, "Independent creators, not affiliated with this app or CompTIA. Links open in a new tab.") : null);
+}
+function learnStrip(sec){
+  const what = sec.domain ? `Watch Domain ${sec.domain} in these courses first, then use this page to review and the drills to test yourself.`
+                          : "Each study day: watch that day's domain videos first, then read the guide section and do the practice questions.";
+  return el("aside", { class:"learn compact", "aria-label":"Learn it first" },
+    el("div", { class:"label", style:"color:var(--accent)" }, "Learn it first"),
+    el("p", { class:"muted", style:"margin:0" }, what),
+    learnSources());
 }
 
 /* ---------- per-question memory (this browser only) ---------- */
@@ -618,6 +663,7 @@ function renderHome(){
       el("p", { class:"muted", style:"max-width:68ch" }, `${bc.all} original questions for ${EXAMCODE[v]}, including ${bc.sims} simulations. Every mock is a fresh weighted draw, options are shuffled, and questions come back reworded so you learn the idea, not the wording. Works offline.`),
       el("div", { class:"row", style:"margin-top:4px" }, el("span", { class:"label" }, "Exam version"), versionSeg(false))),
     resumePanel(),
+    learnCard(),
     el("div", { class:"next" },
       el("div", { class:"stack", style:"gap:6px;min-width:0" }, el("div", { class:"label", style:"color:var(--accent)" }, ns.label), el("h2", null, ns.title), el("p", { class:"muted" }, ns.text)),
       ns.action),
@@ -777,7 +823,7 @@ function renderGuide(key){
       sec.domain ? el("button", { class:"btn small", onclick: () => startDrill(sec.domain) }, `Drill Domain ${sec.domain}`) : null,
       prev ? el("button", { class:"btn small", onclick: () => go(`guide-${prev.key}`) }, "Previous") : null,
       next ? el("button", { class:"btn small primary", onclick: () => go(`guide-${next.key}`) }, `Next: ${next.short.split(":")[0]}`) : null));
-  shell("guide", el("div", { class:"guide" }, toc, el("article", { class:"stack", style:"min-width:0" }, sel, head, sectionHtml(sec), foot)));
+  shell("guide", el("div", { class:"guide" }, toc, el("article", { class:"stack", style:"min-width:0" }, sel, head, (sec.domain || sec.key === "plan") ? learnStrip(sec) : null, sectionHtml(sec), foot)));
 }
 
 /* ---------- exam day ---------- */
