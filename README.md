@@ -1,0 +1,57 @@
+# CompTIA Security+ Prep
+
+**Security+ Prep Lab** is a free, single-page study app for the CompTIA Security+ exam, covering both **SY0-801 (V8)** and **SY0-701 (V7)**. It runs entirely in your browser. There's no account and no server, and it works offline once loaded.
+
+## Features
+
+- **Original question bank:** 541 questions, including simulation-style matching and ordering items (PBQs). Every option has its own explanation, and most questions have a reworded alternate so you learn the idea rather than the wording.
+- **Version-aware:** pick SY0-801 or SY0-701 and everything follows: questions, mock weighting, domain names, flashcards, acronyms and the study guide. Topics that exist on only one exam are tagged *V8 only* or *V7 only*.
+  - SY0-801: 469 questions (AI threats in 2.6 and AI capabilities in 4.6 included)
+  - SY0-701: 495 questions
+- **Practice modes:** a 30-question diagnostic, 90-question timed mocks weighted by the official domain percentages, per-domain drills, a custom session builder, and a Mistakes list that brings missed questions back until you get them right.
+- **Exam-style results:** an estimated score on the 100 to 900 scale, a per-domain breakdown and a full review.
+- **Flashcards:** concept cards plus the official acronym lists for each version, with spaced repetition.
+- **Study guide:** domain-by-domain notes, ports and protocols, commonly confused pairs, an exam-day plan and a 5-week study plan.
+- **Works anywhere:** phone to desktop, light and dark themes, installable as an app (PWA), offline after the first visit.
+
+Progress is stored only in your browser's `localStorage`. Clearing site data resets it.
+
+## Run it
+
+- **Locally:** open `index.html` in any modern browser. Offline caching needs the app to be served over http(s); everything else works straight from the file.
+- **Local server:** `python3 -m http.server 8000`, then visit <http://localhost:8000>.
+- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / root. The app uses hash routes (`#practice`, `#guide-domain-3`), so no extra configuration is needed.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole app: HTML, CSS, JavaScript, and the content as embedded JSON (`#bank-data`, `#guide-data`) |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Installable-app metadata, offline service worker, icons |
+| `tools/validate.py` | Content checks: unique IDs, answer indexes, one explanation per option, "Choose N" counts, matching rules, version tags, guide anchors |
+| `.github/workflows/validate.yml` | Runs the validator on every push and pull request |
+
+## Editing content
+
+Questions, flashcards and acronyms live in the `<script id="bank-data" type="application/json">` block in `index.html`; the study guide lives in `#guide-data`. A question looks like this:
+
+```json
+{ "id": "N2-041", "v8": 2, "v7": null, "obj": "2.6", "type": "mc",
+  "stem": "...", "options": ["...", "..."], "answer": 0,
+  "explain": "...", "why": ["one line per option"], "alt": ["reworded stem"] }
+```
+
+- `v8` / `v7` hold the domain number on each exam, or `null` if the question isn't on that version.
+- `obj` uses SY0-801 objective numbering.
+- `type` is one of `mc`, `multi` (with `"(Choose two.)"` in the stem), `match` or `order`.
+- Keep `<` escaped as `\u003c` inside the JSON blocks, so text such as `</script>` in an exhibit can't end the block early.
+
+Run `python3 tools/validate.py` before committing. When you change `index.html`, bump `CACHE` in `sw.js` so returning visitors get the new version.
+
+## Disclaimer
+
+This is an independent study aid. It is not affiliated with, endorsed by or sponsored by CompTIA. CompTIA and Security+ are registered trademarks of CompTIA, Inc. All questions are original and were written against the published exam objectives. They are not taken from any real exam, and estimated scores are not an official conversion. Check the current objectives on [comptia.org](https://www.comptia.org/) before your exam.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
