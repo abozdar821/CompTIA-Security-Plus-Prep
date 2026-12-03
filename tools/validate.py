@@ -20,6 +20,42 @@ def load_blob(html: str, blob_id: str):
     return json.loads(m.group(1))
 
 
+def fw_eval(q, rules, flow):
+    """Mirror of the app's firewall engine: first match wins, then implicit deny."""
+    def match(rule_val, host_id):
+        if rule_val in ("any", host_id):
+            return True
+        host = next((o for o in q["objects"] if o["id"] == host_id), None)
+        return bool(host and rule_val in host.get("in", []))
+    for act, src, dst, port in rules:
+        if match(src, flow["s"]) and match(dst, flow["d"]) and port in ("any", flow["p"]):
+            return act
+    return "deny"
+
+
+def check_firewall(q):
+    errs, qid = [], q["id"]
+    ids = {"any"} | {o["id"] for o in q["objects"]}
+    ports = {"any"} | {p["id"] for p in q["ports"]}
+    for f in q["flows"]:
+        if f["s"] not in ids or f["d"] not in ids or f["p"] not in ports or f["expect"] not in ("allow", "deny"):
+            errs.append(f"{qid}: bad flow {f}")
+    if len(q["solution"]) > q["rows"]:
+        errs.append(f"{qid}: model solution needs more rows than the table has")
+    for r in q["solution"]:
+        if r[0] not in ("allow", "deny") or r[1] not in ids or r[2] not in ids or r[3] not in ports:
+            errs.append(f"{qid}: bad solution rule {r}")
+    if errs:
+        return errs
+    for f in q["flows"]:
+        if fw_eval(q, q["solution"], f) != f["expect"]:
+            errs.append(f"{qid}: model solution fails flow {f}")
+    for name, rules in (("an empty rule set", []), ("'allow any any any'", [("allow", "any", "any", "any")])):
+        if all(fw_eval(q, rules, f) == f["expect"] for f in q["flows"]):
+            errs.append(f"{qid}: {name} passes every flow, so the test traffic is too weak")
+    return errs
+
+
 def main() -> int:
     path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "index.html")
     html = path.read_text(encoding="utf-8")
@@ -76,6 +112,28 @@ def main() -> int:
         elif t == "order":
             if len(q["items"]) < 3:
                 errors.append(f"{qid}: order question needs at least 3 items")
+        elif t == "firewall":
+            errors.extend(check_firewall(q))
+        elif t == "placement":
+            zones = {z["id"] for z in q["zones"]}
+            for d in q["devices"]:
+                if not d.get("answer") or set(d["answer"]) - zones:
+                    errors.append(f"{qid}: device {d['name']!r} has an answer outside the zones")
+                if not d.get("why"):
+                    errors.append(f"{qid}: device {d['name']!r} needs a 'why'")
+        elif t == "hardening":
+            for st in q["settings"]:
+                if st["current"] not in st["options"] or not st["answer"] or set(st["answer"]) - set(st["options"]):
+                    errors.append(f"{qid}: setting {st['name']!r} current/answer not among its options")
+                if not st.get("why"):
+                    errors.append(f"{qid}: setting {st['name']!r} needs a 'why'")
+            if all(st["current"] in st["answer"] for st in q["settings"]):
+                errors.append(f"{qid}: every setting already complies, nothing to harden")
+        elif t == "logtriage":
+            if not any(line["bad"] for line in q["lines"]) or all(line["bad"] for line in q["lines"]):
+                errors.append(f"{qid}: log needs both malicious and benign lines")
+            if q["attack"] not in q["choices"]:
+                errors.append(f"{qid}: attack answer not in choices")
         else:
             errors.append(f"{qid}: unknown type {t!r}")
 
