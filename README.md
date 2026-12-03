@@ -4,10 +4,10 @@
 
 ## Features
 
-- **Original question bank:** 541 questions, including simulation-style matching and ordering items (PBQs). Every option has its own explanation, and most questions have a reworded alternate so you learn the idea rather than the wording.
+- **Original question bank:** 553 questions, including simulations (PBQs): matching, ordering, and interactive firewall rule building, network placement, endpoint (OS) hardening and log triage. Every option has its own explanation, and most questions have a reworded alternate so you learn the idea rather than the wording.
 - **Version-aware:** pick SY0-801 or SY0-701 and everything follows: questions, mock weighting, domain names, flashcards, acronyms and the study guide. Topics that exist on only one exam are tagged *V8 only* or *V7 only*.
-  - SY0-801: 469 questions (AI threats in 2.6 and AI capabilities in 4.6 included)
-  - SY0-701: 495 questions
+  - SY0-801: 481 questions (AI threats in 2.6 and AI capabilities in 4.6 included)
+  - SY0-701: 507 questions
 - **Practice modes:** a 30-question diagnostic, 90-question timed mocks weighted by the official domain percentages, per-domain drills, a custom session builder, and a Mistakes list that brings missed questions back until you get them right.
 - **Exam-style results:** an estimated score on the 100 to 900 scale, a per-domain breakdown and a full review.
 - **Flashcards:** concept cards plus the official acronym lists for each version, with spaced repetition.
@@ -43,7 +43,11 @@ Questions, flashcards and acronyms live in the `<script id="bank-data" type="app
 
 - `v8` / `v7` hold the domain number on each exam, or `null` if the question isn't on that version.
 - `obj` uses SY0-801 objective numbering.
-- `type` is one of `mc`, `multi` (with `"(Choose two.)"` in the stem), `match` or `order`.
+- `type` is one of `mc`, `multi` (with `"(Choose two.)"` in the stem), `match`, `order`, or one of the interactive simulations:
+  - `firewall`: `objects`, `ports`, `rows`, test `flows` (`s`, `d`, `p`, `expect`) and a model `solution`. Rules are graded by running the flows through the learner's rule set (first match wins, implicit deny), so any correct rule set scores 100%. The validator checks that the model solution passes and that an empty or "allow any" rule set fails.
+  - `placement`: `zones` and `devices` (each with acceptable `answer` zone ids and a `why`).
+  - `hardening`: a `host` and `settings` (each with `options`, the `current` value, acceptable `answer` values and a `why`).
+  - `logtriage`: `lines` (`t`, `bad`, optional `why`) plus an `ask`, `choices` and the correct `attack`; scored 60% on flagged lines, 40% on the attack.
 - Keep `<` escaped as `\u003c` inside the JSON blocks, so text such as `</script>` in an exhibit can't end the block early.
 
 Run `python3 tools/validate.py` before committing. When you change `index.html`, bump `CACHE` in `sw.js` so returning visitors get the new version.
